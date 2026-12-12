@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Changed the Docker services to run with a read-only root filesystem and a limit of 512 processes, and to mount `.git/`, `.githooks/`, `.github/`, and `.claude/` read-only. The `offline` service mounts the repository read-only except for `server/dist/`, and `pnpm format` moved to a new `format` service.
+- Changed the gitleaks commands in the pre-commit hook and CI to mount the repository read-only.
 - Changed CI to fail on moderate `pnpm audit` advisories as well as high and critical ones, after updating `hono` to 4.13.23 and `@hono/node-server` to 2.1.11 cleared the moderate advisories that `@modelcontextprotocol/sdk` pulled in through them.
 
 ### Fixed
