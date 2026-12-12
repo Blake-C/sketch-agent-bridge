@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-12
+
 ### Changed
 
 - Changed the Docker services to run with a read-only root filesystem and a limit of 512 processes, and to mount `.git/`, `.githooks/`, `.github/`, and `.claude/` read-only. The `offline` service mounts the repository read-only except for `server/dist/`, and `pnpm format` moved to a new `format` service.
