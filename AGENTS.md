@@ -22,21 +22,21 @@ The plugin refuses any `requestDir` outside `~/.sketch-agent-bridge/`. Write ops
 
 No package manager that manages JavaScript dependencies should ever be run on the local host machine. Always create a Dockerfile for any given project and tooling that is needed for that project, and initialize and execute PNPM, NPM, YARN, or any package manager tooling inside that container. This is done to keep the host machine safe.
 
-These commands all run through Docker. Only `pnpm install` uses the `dev` service, which has network access. The `offline` service has no network, so a build or test step cannot download or send anything. Both run as the `node` user with every Linux capability dropped.
+These commands all run through Docker. Only `pnpm install` uses the `dev` service, which has network access. The `offline` and `format` services have no network, so a build, test, or format step cannot download or send anything. All three run as the `node` user with every Linux capability dropped, a read-only root filesystem, and a limit of 512 processes. `offline` mounts the repository read-only except for `server/dist/`, so lint, typecheck, and test cannot change source files. `dev` and `format` can write to the repository except for `.git/`, `.githooks/`, `.github/`, and `.claude/`, which are mounted read-only because git and Claude Code on the host and CI on GitHub run what is in them.
 
 - `docker compose run --rm dev pnpm install`
 - `docker compose run --rm offline pnpm build`
 - `docker compose run --rm offline pnpm test`
 - `docker compose run --rm offline pnpm lint`
 - `docker compose run --rm offline pnpm check`, which runs lint, typecheck, and test
-- `docker compose run --rm offline pnpm format`
-- `docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo`
+- `docker compose run --rm format pnpm format`
+- `docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo`
 
 `.githooks/pre-commit` runs gitleaks on the staged changes and blocks the commit if it finds a secret or if Docker is not running. Git uses it after `git config core.hooksPath .githooks`, which each clone has to run once.
 
 The Dockerfile installs pnpm from the `@pnpm/exe.linux-*-musl` package for the build's architecture and refuses a tarball whose SHA-512 differs from the one in its `ARG` lines. Those sums match the lockfile, so a pnpm upgrade changes `packageManager` in `package.json`, the lockfile, and the version and both sums in the Dockerfile.
 
-GitHub Actions runs `pnpm audit signatures`, `pnpm audit --audit-level=high`, `pnpm check`, `pnpm build`, and gitleaks on each push to `main` or `dev` and each pull request, from `.github/workflows/ci.yml`. It also runs them on `main` every day at 06:17 UTC, so a new advisory fails a run without a push. Dependabot alerts cannot do this, because GitHub's dependency graph reads only the first YAML document in `pnpm-lock.yaml`, which pins pnpm itself. GitHub turns that schedule off after 60 days with no activity in the repository. Dependabot opens weekly pull requests against `dev` for npm packages, Actions, and the Docker base image, and waits 7 days after a release, which matches `minimumReleaseAge` in `pnpm-workspace.yaml`. Dependabot skips major versions of TypeScript, because typescript-eslint 8.72.0 refuses to load with TypeScript 7, and of the Node image, because the Node major is also set in `engines`, the esbuild target, and CI. Actions and images are pinned to a commit SHA or digest, with the version in a comment or tag.
+GitHub Actions runs `pnpm audit signatures`, `pnpm audit --audit-level=moderate`, `pnpm check`, `pnpm build`, and gitleaks on each push to `main` or `dev` and each pull request, from `.github/workflows/ci.yml`. It also runs them on `main` every day at 06:17 UTC, so a new advisory fails a run without a push. Dependabot alerts cannot do this, because GitHub's dependency graph reads only the first YAML document in `pnpm-lock.yaml`, which pins pnpm itself. GitHub turns that schedule off after 60 days with no activity in the repository. Dependabot opens weekly pull requests against `dev` for npm packages, Actions, and the Docker base image, and waits 7 days after a release, which matches `minimumReleaseAge` in `pnpm-workspace.yaml`. Dependabot skips major versions of TypeScript, because typescript-eslint 8.74.0 accepts only TypeScript below 6.1.0, and of the Node image, because the Node major is also set in `engines`, the esbuild target, and CI. Actions and images are pinned to a commit SHA or digest, with the version in a comment or tag.
 
 Docker's socket is blocked by the Claude Code sandbox, so Docker commands need the sandbox turned off for that one command. That includes `git commit`, because the pre-commit hook runs gitleaks in Docker.
 

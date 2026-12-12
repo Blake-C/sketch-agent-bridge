@@ -1,17 +1,40 @@
+x-tooling: &tooling
+    build: .
+    working_dir: /repo
+    read_only: true
+    tmpfs:
+        - /tmp
+        - /home/node:uid=1000,gid=1000
+    pids_limit: 512
+    cap_drop:
+        - ALL
+    security_opt:
+        - no-new-privileges:true
+
+# Git, the commit hook, CI, and Claude Code settings run on the host, so a container must not be able to change them.
+x-writable-repo: &writable-repo
+    - .:/repo
+    - ./.git:/repo/.git:ro
+    - ./.githooks:/repo/.githooks:ro
+    - ./.github:/repo/.github:ro
+    - ./.claude:/repo/.claude:ro
+    - node_modules:/repo/node_modules
+
 services:
-    dev: &dev
-        build: .
-        volumes:
-            - .:/repo
-            - node_modules:/repo/node_modules
-        working_dir: /repo
-        cap_drop:
-            - ALL
-        security_opt:
-            - no-new-privileges:true
+    dev:
+        <<: *tooling
+        volumes: *writable-repo
     offline:
-        <<: *dev
+        <<: *tooling
         network_mode: none
+        volumes:
+            - .:/repo:ro
+            - ./server/dist:/repo/server/dist
+            - node_modules:/repo/node_modules
+    format:
+        <<: *tooling
+        network_mode: none
+        volumes: *writable-repo
 
 volumes:
     node_modules:
