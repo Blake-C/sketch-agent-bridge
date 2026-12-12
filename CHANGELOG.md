@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed `pnpm audit` reporting one critical and two high severity advisories in `cross-spawn` below 7.1.1, which `@modelcontextprotocol/sdk` and `eslint` pull in. An override in `pnpm-workspace.yaml` now requires 7.1.1 or later.
+
 ## [0.5.1] - 2026-11-01
 
 ### Added

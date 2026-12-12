@@ -10,3 +10,4 @@ saveExact: true
 engineStrict: true
 overrides:
     body-parser: ^2.4.0
+    cross-spawn: ^7.1.1
