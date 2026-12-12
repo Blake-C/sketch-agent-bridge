@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- Changed CI to fail on moderate `pnpm audit` advisories as well as high and critical ones, after updating `hono` to 4.13.23 and `@hono/node-server` to 2.1.11 cleared the moderate advisories that `@modelcontextprotocol/sdk` pulled in through them.
+
 ### Fixed
 
 - Fixed `pnpm audit` reporting one critical and two high severity advisories in `cross-spawn` below 7.1.1, which `@modelcontextprotocol/sdk` and `eslint` pull in. An override in `pnpm-workspace.yaml` now requires 7.1.1 or later.

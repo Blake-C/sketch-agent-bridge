@@ -24,7 +24,7 @@ jobs:
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
             - run: pnpm audit signatures
-            - run: pnpm audit --audit-level=high
+            - run: pnpm audit --audit-level=moderate
             - run: pnpm check
             - run: pnpm build
 
