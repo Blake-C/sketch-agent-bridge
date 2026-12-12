@@ -4,8 +4,7 @@ ARG TARGETARCH
 ARG PNPM_VERSION=12.27.0
 ARG PNPM_SHA512_ARM64=49945fd01ee877a4db981fd26b92cbdc0e0676bb489475c73769221d8e3c42b0037e9b746c7b79c1f0c92d0d5738a67cb3f0d598d6b50b0cef700dc658c3149c
 ARG PNPM_SHA512_AMD64=ff7087a52e2356524c00753709516cdd805554e4b8d19081beb35b7ce7ea63e2a708efbfa6316a071ce48e621754ffa6b6677c789308b09b7fc2979aeea7a7c2
-RUN apk add --no-cache git \
-	&& case "$TARGETARCH" in \
+RUN case "$TARGETARCH" in \
 		arm64) arch=arm64 sum=$PNPM_SHA512_ARM64 ;; \
 		amd64) arch=x64 sum=$PNPM_SHA512_AMD64 ;; \
 		*) echo "No pinned pnpm build for architecture '$TARGETARCH'" >&2 && exit 1 ;; \
