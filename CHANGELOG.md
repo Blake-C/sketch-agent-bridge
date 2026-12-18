@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-18
+
 ### Fixed
 
 - Fixed `pnpm audit` reporting a moderate severity advisory in `semver` below 7.8.6, which `typescript-eslint` pulls in. An override in `pnpm-workspace.yaml` now requires 7.8.6 or later.
